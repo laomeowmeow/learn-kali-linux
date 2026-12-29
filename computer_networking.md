@@ -1,3 +1,5 @@
+[Back to README.md](README.md)
+
 # Computer Networking
 
 Computer Networking is simply how devices talk to each other. Whether you’re loading a website, sending a message, or streaming a movie, your phone or laptop isn’t working alone—it’s having a constant back-and-forth conversation with other computers around the world
@@ -37,3 +39,5 @@ Before memorizing commands, it helps to know how to think about the problem. A m
 | Data Link | Network Access | Frames the packet for the immediate next hop (your Wi-Fi AP/router), not the final server | Ethernet/Wi-Fi frame using your MAC → router's MAC |
 | Physical | Network Access | Sends the frame as radio waves (Wi-Fi) or light/electrical pulses (fiber/Ethernet) | RF symbols on 5 GHz channel / bits on NIC |
 | | |
+
+[Back to README.md](README.md)
