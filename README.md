@@ -2,7 +2,7 @@
 
 Kali Linux is a Linux-based operating system specifically designed for cybersecurity, penetration testing, and ethical hacking. It is developed and maintained by Offensive Security.
 
-### Why Do We Use Kali Linux?
+## Why Do We Use Kali Linux?
 
 We mainly use Kali Linux for cybersecurity testing and security assessments. It comes with a wide range of built-in security tools that allow us to simulate real-world cyberattacks in a controlled environment.
 
@@ -10,7 +10,7 @@ By using these tools, we can identify potential security vulnerabilities, unders
 
 ---
 
-## Topic
+# Topic
 
 * [Prepare Environment](prepare_environment.md)
 * [Computer Networking](computer_networking.md)
