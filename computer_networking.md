@@ -18,6 +18,6 @@ Before memorizing commands, it helps to know how to think about the problem. A m
 
 ### OSI vs. TCP/IP layers
 
-* **OSI Model** = The Company SOP (Standard Operating Procedure): It is the detailed, step-by-step rulebook that breaks every single task into 7 strict checkpoints. Even if you don't follow the book literally in daily work, you use it to train staff and audit where things went wrong when a mistake happens.
+* **OSI Model** = The Company SOP (Standard Operating Procedure): It is the detailed, step-by-step rulebook that breaks every single task into 7 strict checkpoints. Even if you don't follow the book literally in daily work, you use it to train staff and audit where things went wrong when a mistake happens
 
-* **TCP/IP Model** = The Actual Execution Plan: It is the streamlined, 4-step workflow the team actually uses on the floor to get the job done fast. It combines a few of the SOP's steps together so the real-world internet runs smoothly without unnecessary overhead.
+* **TCP/IP Model** = The Actual Execution Plan: It is the streamlined, 4-step workflow the team actually uses on the floor to get the job done fast. It combines a few of the SOP's steps together so the real-world internet runs smoothly without unnecessary overhead
