@@ -11,14 +11,15 @@ You can think of it like sending mail. Every device needs a home address so info
 # Topics
 
 * [Mental Models & Framing](#mental-models--framing)
+* [IP Addressing & Subnetting](#ip-addressing--subnetting)
 
 ---
 
-## Mental Models & Framing
+# Mental Models & Framing
 
 Before memorizing commands, it helps to know how to think about the problem. A mental model is just a simple picture in your head of how something works—like imagining a network as a map of roads. Framing is how you look at a problem so you know what to focus on first. Together, they keep you from guessing and help you figure out what to do next
 
-### OSI vs. TCP/IP layers
+## OSI vs. TCP/IP layers
 
 * **OSI Model** = The Company SOP (Standard Operating Procedure): It is the detailed, step-by-step rulebook that breaks every single task into 7 strict checkpoints. Even if you don't follow the book literally in daily work, you use it to train staff and audit where things went wrong when a mistake happens
 
@@ -39,5 +40,32 @@ Before memorizing commands, it helps to know how to think about the problem. A m
 | Data Link | Network Access | Frames the packet for the immediate next hop (your Wi-Fi AP/router), not the final server | Ethernet/Wi-Fi frame using your MAC → router's MAC |
 | Physical | Network Access | Sends the frame as radio waves (Wi-Fi) or light/electrical pulses (fiber/Ethernet) | RF symbols on 5 GHz channel / bits on NIC |
 | | |
+
+---
+
+## IP Addressing & Subnetting
+
+IP addressing gives every host on a network a logical Layer 3 identifier, and subnetting splits a larger IP block into smaller, isolated segments so routing stays fast, broadcast traffic stays contained, and firewall/security boundaries are easier to enforce.
+
+### IP Addressing Basics
+
+- IPv4 (32-bit): Written as four dotted octets (0–255), such as 192.168.1.10
+- IPv6 (128-bit): Written in hexadecimal groups, such as 2001:db8::10, designed to eliminate NAT-heavy address exhaustion
+- An IP address isn't just a single label—think of it like a landline phone number (Area Code + Local Number) made of two combined parts:
+    - the Network bits (the area code showing which network you are on) and;
+    - the Host bits (the local number showing which specific device you are)
+
+**Address Categories You Will See Constantly**
+
+| Type | IPv4 Example | IPv6 Example | Where It Lives |
+| --- | --- | --- | --- |
+| Private (RFC 1918) | 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 | ULA: fc00::/7 (commonly fd00::/8, e.g., fd12:3456:789a::10) | LANs, VMs, containers, VPCs (not routable on public internet) |
+| Loopback | 127.0.0.1/8 | ::1/128 | Talks back to the local host itself (localhost) |
+| Link-local (APIPA) | 169.254.0.0/16 | fe80::/10 (e.g., fe80::1ff:fe23:4567:890a) | Fallback when DHCP fails |
+| Public | Non-RFC1918 addresses | GUA: 2000::/3 (e.g., 2001:db8::10 for docs, 2606:4700:4700::1111 for Cloudflare DNS) | Routed globally across ISPs and cloud edges |
+| | | |
+
+**Acronyms**
+* APIPA (Automatic Private IP Addressing)
 
 [Back to README.md](README.md)
