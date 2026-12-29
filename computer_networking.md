@@ -50,7 +50,9 @@ IP addressing gives every host on a network a logical Layer 3 identifier, and su
 ### IP Addressing Basics
 
 - IPv4 (32-bit): Written as four dotted octets (0–255), such as 192.168.1.10
+
 - IPv6 (128-bit): Written in hexadecimal groups, such as 2001:db8::10, designed to eliminate NAT-heavy address exhaustion
+
 - An IP address isn't just a single label—think of it like a landline phone number (Area Code + Local Number) made of two combined parts:
     - the Network bits (the area code showing which network you are on) and;
     - the Host bits (the local number showing which specific device you are)
@@ -67,5 +69,27 @@ IP addressing gives every host on a network a logical Layer 3 identifier, and su
 
 **Acronyms**
 * APIPA (Automatic Private IP Addressing)
+
+---
+
+## Subnetting & CIDR Notation
+Subnetting is the idea of splitting a network into smaller pieces, and CIDR is the modern notation we use to write that split. Before CIDR, networking used rigid "Classful" rules (Class A, B, C) and long subnet masks like `255.255.255.0`; CIDR replaced that old system with a flexible slash shortcut like `/24`
+
+### Cheat Sheet
+- **Subnetting (The Concept):** Dividing a network into smaller sections
+
+- **Classic / Classful Notation (The Old Way):** Fixed network sizes (Class A, B, C) written with full dotted-decimal subnet masks (e.g., `192.168.1.0` with mask `255.255.255.0`)
+
+- **CIDR Notation (The Modern Way):** Flexible network sizes of any split written compactly with a slash (e.g., `192.168.1.0/24`)
+
+**Acronyms**
+* CIDR (Classless Inter-Domain Routing)
+
+## Default gateway & routing tables
+Default gateways and routing tables work together like a post office to direct network traffic—deciding whether data stays on your local network or gets forwarded to outside networks like the internet
+
+* **Default Gateway (The Exit Door)**: Your router's IP address that connects your local network to the outside world. Anytime your computer needs to reach an IP outside its own network (like a website), it sends the traffic here first
+
+* **Routing Table (The Map)**: A list of directions stored on your computer that tells it where to send data. Before sending any traffic, your system checks this list to decide which network connection (Wi-Fi, Ethernet, or VPN) to use
 
 [Back to README.md](README.md)
