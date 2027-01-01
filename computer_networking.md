@@ -13,6 +13,9 @@ You can think of it like sending mail. Every device needs a home address so info
 * [Mental Models & Framing](#mental-models--framing)
 * [IP Addressing & Subnetting](#ip-addressing--subnetting)
 * [Default Gateway & Routing Tables](#Default-Gateway--Routing-Tables)
+* [Local Delivery](#Local-Delivery)
+* [Name Resolution](#Name-Resolution)
+* [Transport & Ports](#Transport--Ports)
 
 ---
 
@@ -83,8 +86,25 @@ Subnetting is the idea of splitting a network into smaller pieces, and CIDR is t
 
 * **CIDR Notation (The Modern Way):** Flexible network sizes of any split written compactly with a slash (e.g., `192.168.1.0/24`)
 
+Think of this concept about subnetting?
+* The house = a larger IP block (e.g., 192.168.1.0/24)
+* How many rooms = how many subnets you split that block into
+* How many beds = how many usable host IP addresses fit in each subnet (devices like laptops, phones, printers)
+
 **Acronyms**
 * CIDR (Classless Inter-Domain Routing)
+
+**The 5 IPv4 Classes**
+
+| Class | 1st Octet Range | Default Mask / CIDR | Purpose | Rough Scale |
+ --- | --- | --- | --- | --- |
+| Class A | 1 – 126 | 255.0.0.0 (/8) | Very large networks | ~16.7M hosts per block |
+| Class B | 128 – 191 | 255.255.0.0 (/16) | Medium/large networks | ~65.5K hosts per block |
+| Class C | 192 – 223 | 255.|255.255.0 (/24) | Small/LAN networks | 254 usable hosts per block |
+| Class D | 224 – 239 | N/A | MulticastNot for host assignment |
+| Class E | 240 – 255 | N/A | Experimental / reserved | Not for general routing |
+| | | | |
+
 
 ## Default Gateway & Routing Tables
 Default gateways and routing tables work together like a post office to direct network traffic—deciding whether data stays on your local network or gets forwarded to outside networks like the internet
@@ -115,5 +135,97 @@ default via 192.168.1.1 dev eth0 proto dhcp metric 100
 4. proto - Scope/ Proto, who installed the route (kernel = connected subnet, dhcp, static, BGP/OSPF)
 
 5. metric - Tie-breaker/preference when multiple routes exist (lower usually wins)
+
+### Longest Prefix Match (LPM)
+Longest Prefix Match (LPM)—often called the Golden Rule of IP routing—is the decision algorithm a router uses to pick the best route from its routing table when multiple entries match a packet's destination IP address. Always choose the route with the most specific (longest) subnet mask / prefix length, regardless of where it appears in the table
+
+**Concrete Example**
+
+Suppose a packet arrives with destination IP 192.24.14.55, and the router's forwarding table contains:
+
+| Prefix (CIDR) | Address Range | Prefix Length | Next Hop | Matches 192.24.14.55? |
+| --- | --- | --- | --- | --- |
+| 0.0.0.0/0 | 0.0.0.0 – 255.255.255.255 | /0 | ISP Default Gateway | Yes (fallback) |
+| 192.24.0.0/18 | 192.24.0.0 – 192.24.63.255 | /18 | Router D | Yes |
+| 192.24.12.0/22 | 192.24.12.0 – 192.24.15.255 | /22 | Router B | Yes |
+| 192.24.16.0/24 | 192.24.16.0 – 192.24.16.255 | /24 | Router C | No |
+| | | | |
+
+## Local Delivery
+Local Delivery (Layer 2) is how devices find and talk to neighbors on the same network—like two laptops in the same room or your device handing a packet to your Wi-Fi router. While IP addresses handle the big-picture destination, Layer 2 handles the hop-by-hop handoff using MAC addresses and frames
+
+On a local network, switches keep traffic organized so frames go to the right port, and ARP acts like a quick roll call that maps a local IPv4 address to a MAC address. Even when you visit a website across the world, your computer still uses Layer 2 first just to get out of its own front door
+
+**Three pieces make that work:**
+
+* MAC Addresses (Hardware IDs): A unique identifier (like 00:1a:2b:3c:4d:5e) burned into or assigned to a network card so devices on the same link can tell each other apart
+
+* Switches (Local Traffic Directors): Learns which MAC address sits on which port and forwards frames only to the right device instead of shouting to everyone
+
+* Address Resolution Protocol (ARP), The Local Directory: In IPv4, asks "Who has 192.168.1.1?" so your device can learn the neighbor's MAC address before sending a frame
+
+* Dynamic Host Configuration Protocol (DHCP) is a network management protocol that automatically assigns an IP address and other essential network settings to a device when it connects to a network
+
+### Quick checks:
+You can inspect the table with command: arp -a (or ip neigh on Linux)
+
+---
+
+## Name Resolution
+
+### Domain Name System (DNS) 
+DNS is the internet’s phonebook—it translates human-friendly domain names (like example.com) into numerical IP addresses (like 93.184.216.34) that computers use to connect to each other
+
+
+### Common DNS Record Types
+
+* A / AAAA: Maps a domain name to an IPv4 (A) or IPv6 (AAAA) address
+* CNAME: Points one domain name to another domain name (an alias)
+* MX: Directs email to the right mail servers for that domain
+* TXT: Stores text notes, often used to verify domain ownership or prevent email spam
+
+### DNS troubleshoot command
+
+You can use **dig, nslookup, and resolvectl** to see which DNS server your system is asking, what records it gets back, and where a lookup might be failing
+
+## Transport & Ports
+The Transport Layer (Layer 4) and ports work together to deliver data from the network to the exact application running on your computer. While an IP address gets data to the right device (like the street address of an apartment building), a port acts like the apartment number, directing that traffic to the right program (such as your web browser, an SSH session, or a game)
+
+### What Are Ports?
+A port is a virtual 16-bit number (ranging from 0 to 65,535) used by your operating system to keep different network conversations separate.
+
+**Ports are divided into three standard ranges:**
+
+* Well-Known Ports (0–1023): Reserved for core system services and standard protocols (e.g., 22 for SSH, 53 for DNS, 80 for HTTP, 443 for HTTPS)
+
+* Registered Ports (1024–49151): Assigned to specific software applications and databases (e.g., 3306 for MySQL, 51820 for WireGuard)
+
+* Dynamic / Ephemeral Ports (49152–65535): Temporary ports your OS automatically assigns as a "return address" when your device initiates an outbound connection
+
+### Two Main Transport Protocols: TCP vs. UDP
+
+The Transport Layer relies on two primary protocols to move data between ports, each built for a different priority:
+
+| Feature | TCP (Transmission Control Protocol) | UDP (User Datagram Protocol) |
+| --- | --- | --- |
+| Connection | Connection-oriented (uses a 3-way handshake: SYN, SYN-ACK, ACK) | Connectionless (sends data immediately without a handshake) |
+| Reliability | Guaranteed delivery—resends lost packets and puts them back in order | Best-effort delivery—does not resend lost packets or fix ordering |
+| Speed & Overhead | Slower, heavier header due to tracking and acknowledgments | Faster, lightweight header with minimal delay |
+| Best Use Cases | Web browsing (HTTPS), SSH, file transfers, email | Live video/voice calls, online gaming, DNS lookups, VPN tunnels |
+| | |
+
+### What is socket?
+
+When your device communicates over a network, it pairs an IP address with a port number to create a socket
+
+* Server side: Listens on a fixed, predictable port (like :22 for SSH) waiting for incoming requests
+
+* Client side: Opens a random ephemeral port (like :54321) to send the request and receive the reply
+
+### Useful Commands to Inspect Ports
+
+* Linux: ss -tulnp (shows TCP/UDP listening ports and the programs using them)
+
+* Windows: netstat -ano (shows active ports and their Process IDs)
 
 [Back to README.md](README.md)
