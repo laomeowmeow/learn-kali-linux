@@ -16,6 +16,7 @@ You can think of it like sending mail. Every device needs a home address so info
 * [Local Delivery](#Local-Delivery)
 * [Name Resolution](#Name-Resolution)
 * [Transport & Ports](#Transport--Ports)
+* [Boundaries & Security](#Boundaries--Security)
 
 ---
 
@@ -227,5 +228,24 @@ When your device communicates over a network, it pairs an IP address with a port
 * Linux: ss -tulnp (shows TCP/UDP listening ports and the programs using them)
 
 * Windows: netstat -ano (shows active ports and their Process IDs)
+
+---
+
+## Boundaries & Security
+
+Boundaries & Security is how you separate trusted internal systems from untrusted networks and control what is allowed to cross. Rather than leaving every host directly reachable, networks use NAT to translate addresses, firewalls to filter traffic by IP, port, and direction, segmentation to isolate tiers (like web vs. database), and TLS/VPNs to keep traffic private in transit
+
+Think of it as defense in depth: even if one layer is misconfigured—like a reverse proxy or exposed port—the next boundary still limits how far an attacker can move
+
+### Why Boundaries Exist
+hink of a network like an office building: walls (subnets/VLANs) divide the space into rooms, and locks (firewalls/ACLs) stop unauthorized people from walking in—so one unlocked door never compromises the whole building
+
+* NAT (Network Address Translation): Hides private subnets (10.0.0.0/8, 192.168.0.0/16) behind shared public IPs and tracks outbound state—acting as a rough boundary, though not a substitute for real policy
+
+* Firewalls & Security Groups: Enforce allow/deny rules by source/destination IP, port, protocol, and direction (host-level like ufw/Windows Firewall, plus network/cloud-edge rules)
+
+* Segmentation & Zones (VLANs / Subnets): Keep databases, caches, and admin planes off the public-facing tier so a frontend bug cannot directly hit storage
+
+* TLS / Tunnels (VPNs & SSH): Protect data in transit (encryption, identity, integrity) when traffic crosses untrusted networks
 
 [Back to README.md](README.md)

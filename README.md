@@ -14,3 +14,4 @@ By using these tools, we can identify potential security vulnerabilities, unders
 
 * [Prepare Environment](prepare_environment.md)
 * [Computer Networking](computer_networking.md)
+* [Network Troubleshoot](network_troubleshoot.md)
