@@ -51,4 +51,42 @@ A network cable is the physical Layer 1 highway that carries raw bits between de
 
 1. Inspect Plugs & Link LEDs
 
+2. Check Interface State & Speed in CLI
+```bash
+# For Windows user - use PowerShell
+Get-NetAdapter | Select-Object Name,Status,LinkSpeed
+
+# Output: If the network lost connection the status will show down
+Name                               Status       LinkSpeed
+----                               ------       ---------
+Bluetooth Network Connection       Disconnected 3 Mbps
+Wi-Fi                              Up           325 Mbps
+Ethernet                           Up           1 Gbps
+
+# For Linux
+# Interface Lookup
+ip -br link
+
+# Output: The interface name is eth0
+default via 192.168.98.254 dev eth0 proto static metric 100
+
+# Link check
+ip -br link && ethtool eth0 2>/dev/null | grep -E "Speed|Duplex|Link detected"
+
+# Outpu:
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+eth0             UP             00:00:00:00:00:00 <BROADCAST,MULTICAST,UP,LOWER_UP>
+        Speed: 325Mb/s
+        Duplex: Full
+        Link detected: yes
+```
+3. Swap in a new cable to test the connection, or use a network cable tester to check the existing cable
+
+4. If the cable is in good condition, it could be an issue with the network card or network switch. Replace the faulty hardware and test again
+
+### Troubleshoot Tips - WIFI
+1. Toogle Wifi on/off option
+
+2. Unforget the Wifi SSID and re-connect with the wifi password
+
 [Back to README.md](README.md)
