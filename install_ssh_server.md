@@ -43,3 +43,134 @@ Think of a VPN like building a private, hidden underground tunnel through a busy
 While SSH already encrypts your data, pairing it with a VPN adds an extra layer of network-level protection (known as "defense in depth")
 
 ---
+
+## Install the OpenSSH Server
+
+```bash
+# 1. Update your package list
+sudo apt update
+
+# 2. Install the openssh-server package
+sudo apt install openssh-server -y
+
+# Verify the service is running and start automatically on boot
+sudo systemctl enable --now ssh
+sudo systemctl status ssh
+```
+
+## Install a firewall and configure it to allow SSH traffic
+
+```bash
+# 1. Update your package list
+sudo apt update
+
+# 2. Install the openssh-server package
+sudo apt install ufw
+
+# Verify the service is running and start automatically on boot
+sudo ufw enable
+sudo systemctl status ufw
+```
+
+**Configure firewall to allow SSH port and connect remotely using a key pair**
+
+In this section, we will guide you through hardening your SSH environment to improve security
+
+**At the Server configure SSH**
+```bash
+# If you does not want to remove or edit on the existing config file
+sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
+
+# Open the SSH configuration file
+sudo nano /etc/ssh/sshd_config
+
+# Update the configure file
+# Disable root login 
+PermitRootLogin no
+
+# Disable password authentication
+PasswordAuthentication no
+
+# Security Purpose:  Change the default port from 22 to a custom port (e.g., 2222) to cut down on automated bot scans
+Port 2222       # Best choice to use Dynamic / Ephemeral Ports (49152–65535)
+
+# Configure firewall
+# Add default firewall for incoming and outgoing
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+
+# Add IP range and port to fit your network
+sudo ufw allow from <IP_Range>/24 to any port 2222 proto tcp
+
+# Refresh the Firewall
+sudo ufw reload
+
+# Refresh the SSH
+sudo systemctl restart ssh
+```
+
+---
+
+**At Local device or host Genrate keypairs**
+```bash
+# Generate Keypairs at the client/ host (Not the server)
+# Verify .ssh directory
+ls -la ~/
+
+# Output: Ensure the directory exist
+drwx------  4 username groupname  4096 Dec 27 18:49 .ssh
+
+# Hardening the directory permission only the current can open, read, or add files inside
+sudo chmod 700 ~/.ssh
+
+# Verify the directory permission
+ls -la ~/       # The directoy should show the permission as 'drwx------'
+
+# Navigate to the directory
+cd ~/.ssh
+
+# Use ssh-keygen to generate keypair
+ssh-keygen -t ed25519 -C "your-comment-or-device-name"
+
+# When you see this option? Give a name to your key
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/laomeow-wsl/.ssh/id_ed25519): 
+
+# Leave blank if you do not have passphrase
+# If you want to add passphrase, then generate the pass with this command in another terminal: openssl rand -base64 24
+# Copy and paste the key in below and store your passphrase in secure storage
+Enter passphrase for "temp_ssh_key" (empty for no passphrase): 
+
+# To cache your unlocked key in memory
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519   # Private key
+
+# Then enter or paste you passphrase 
+Enter passphrase for temp_ssh_key: 
+Identity added: temp_ssh_key (my-temporay-keys)
+
+# Hardening the Private and Public key permission
+chmod 600 ~/.ssh/id_ed25519
+chmod 644 ~/.ssh/id_ed25519.pub
+
+# to verify, use: ls -la or ls -la ~/.ssh
+-rw------- 1 username groupname  464 Jan  2 16:44 id_ed25519
+-rw-r--r-- 1 username groupname   98 Jan  2 16:44 id_ed25519.pub
+
+# Pass the public key to server with secure method or the administator to paste the key at server
+# nano ~/.ssh/known_hosts
+```
+
+---
+
+**Test SSH Connection**
+
+At server side
+```bash
+# sudo sshd -t
+```
+
+At Host side
+```bash
+ssh -i ~/.ssh/private_key -p 2222 username@SSH_Server_IP_or_domain
+```
