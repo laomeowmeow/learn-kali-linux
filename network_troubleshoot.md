@@ -9,6 +9,7 @@ Network troubleshooting works best when you check things from the physical cable
 # Topics
 
 * [Physical Layer](#Physical-Layer)
+* [Local Network Layer](#Local-Network-Layer)
 
 ---
 
@@ -88,5 +89,116 @@ eth0             UP             00:00:00:00:00:00 <BROADCAST,MULTICAST,UP,LOWER_
 1. Toogle Wifi on/off option
 
 2. Unforget the Wifi SSID and re-connect with the wifi password
+
+3. Check wireless signal coverage
+
+4. Restart the Router or Wireless Access Point
+
+---
+
+## Local Network Layer (IP & Gateway)
+
+Check your device have a valid IP address that can reach to the router or wireless access point
+
+### Troubleshoot Tips - use static or DHCP?
+
+If using DHCP, release and renew your IP address with these commands:
+```bash
+# For Window use PowerShell or CMD CLI
+# CMD Single line command
+ipconfig /release && ipconfig /renew
+
+# PowerShell Single line command:
+ipconfig /release; ipconfig /renew
+
+# For Linux
+# Lookup inerface to get network name
+nmcli con show
+
+# Release and renew the IP if use DHCP
+nmcli con down "<Connection Name>" && nmcli con up "<Connection Name>"
+```
+
+### If use static IP address
+
+**For Ubuntu user**
+```bash
+# 1. Lookup interface for the device name
+nmcli con show
+
+# 2. Use nano text editor to open 00-installer-config.yaml config file
+sudo nano /etc/netplan/00-installer-config.yaml
+```
+
+```bash
+# Update the configuration
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    eth0:                     # Replace with your actual interface name
+      dhcp4: no
+      addresses:
+        - 192.168.1.50/24     # Your desired static IP and subnet mask
+      routes:
+        - to: default
+          via: 192.168.1.1    # Your router/gateway IP
+      nameservers:
+        addresses:
+          - 1.1.1.1
+          - 8.8.8.8
+```
+
+```bash
+# Test and Apply the Changes
+sudo netplan try
+
+sudo netplan apply
+
+# Restart Network service
+sudo systemctl restart NetworkManager
+
+# If you have issue with the permission to execute netplan
+# Ensure only root have the permission and execute netplan again
+sudo chown root:root /etc/netplan/00-installer-config.yaml
+sudo chmod 600 /etc/netplan/00-installer-config.yaml
+```
+
+**For Kali Linux**
+
+Option 1: Using NetworkManager
+
+```bash
+# Find connection profiile name
+nmcli con show
+
+# Set the static IP, Gateway and DNS
+sudo nmcli con mod "Wired connection 1" ipv4.addresses 192.168.1.50/24
+sudo nmcli con mod "Wired connection 1" ipv4.gateway 192.168.1.1
+sudo nmcli con mod "Wired connection 1" ipv4.dns "1.1.1.1 8.8.8.8"
+sudo nmcli con mod "Wired connection 1" ipv4.method manual
+
+# Apply after modified the configuration
+sudo nmcli con down "Wired connection 1" && sudo nmcli con up "Wired connection 1"
+```
+
+Option 2: Using /etc/network/interfaces
+
+```bash
+# Open the interface file
+sudo nano /etc/network/interfaces
+
+# Update the configuration
+auto eth0
+iface eth0 inet static
+    address 192.168.1.50
+    netmask 255.255.255.0
+    gateway 192.168.1.1
+    dns-nameservers 1.1.1.1 8.8.8.8
+
+# Press Ctrl + X the y to save the configuration
+# Restart the network service
+sudo systemctl restart networking
+```
 
 [Back to README.md](README.md)
