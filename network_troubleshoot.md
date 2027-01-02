@@ -213,7 +213,6 @@ Get-NetIPConfiguration
 
 ### To ensure the host can connect to router or wireless access point
 
-
 ```bash
 # Remember how to get the gateway? 
 ip -br addr && ip route show default
@@ -233,5 +232,39 @@ Test-Connection <GATEWAY_IP> -Count 4
 ```
 
 ---
+
+### Test Public connection (Internet)
+
+```bash
+# Linux - Ping command 
+ping -c 4 1.1.1.1 or google.com
+
+# Window PowerShell
+# Use ping 
+ping 1.1.1.1 or google.com
+
+# or 
+Test-Connection 1.1.1.1 or google.com -Count 4
+```
+
+### Check DNS Resolution
+
+```bash
+# Linux - Ping command 
+dig +short example.com
+
+# Window PowerShell 
+Resolve-DnsName example.com
+```
+
+### Test TCP Port and Firewall
+
+```bash
+# Linux: Example nc -zv 192.168.1.1 22
+ nc -zv IP_address_or_Domain port_number
+
+ # Window PowerShell: Test-NetConnection -ComputerName 192.168.1.1 -Port 22
+ Test-NetConnection -ComputerName <TARGET_IP> -Port <PORT>
+```
 
 [Back to README.md](README.md)
