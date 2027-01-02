@@ -18,3 +18,13 @@ By using these tools, we can identify potential security vulnerabilities, unders
 * [Computer Networking](computer_networking.md)
 * [Network Troubleshoot](network_troubleshoot.md)
 * [Install SSH Server](install_ssh_server.md)
+* [Learn NMAP](learn_nmap.md)
+
+---
+
+## Map Kali Metapackages and Tool Categories
+
+Kali Linux splits its packages into two main groups: full system bundles (kali-linux-*) and focused tool groups (kali-tools-*)
+
+Using kali-tools-* lets you install just the tools you need for your current topic, keeping your VM light instead of installing everything at once
+
