@@ -201,4 +201,36 @@ iface eth0 inet static
 sudo systemctl restart networking
 ```
 
+### Confirm IP Address, Subnet, and Default Gateway
+
+```bash
+# Linux:
+ip -br addr && ip route show default
+
+# Windows PowerShell:
+Get-NetIPConfiguration
+```
+
+### To ensure the host can connect to router or wireless access point
+
+```bash
+# Remember how to get the gateway? 
+ip -br addr && ip route show default
+
+# Output:
+default via 172.22.144.1 dev eth0 proto kernel onlink 
+
+# Linux - Ping command 
+ping -c 4 <Gateway IP>
+
+# Window PowerShell
+# Use ping 
+ping <Gateway IP>
+
+# or 
+Test-Connection <GATEWAY_IP> -Count 4
+```
+
+---
+
 [Back to README.md](README.md)
