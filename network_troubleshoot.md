@@ -213,6 +213,7 @@ Get-NetIPConfiguration
 
 ### To ensure the host can connect to router or wireless access point
 
+
 ```bash
 # Remember how to get the gateway? 
 ip -br addr && ip route show default
